@@ -1,0 +1,15 @@
+# MedSuperRes Gen
+
+Super-résolution x4 (32 -> 128 px) de lésions cutanées.
+SRGAN, DermaMNIST 128 (MedMNIST+).
+Groupe : Lakhdar Oumayma, Laared Kholoud.
+
+## Contraintes
+- Python et PyTorch. Télécharger DermaMNIST avec les partitions officielles train / val / test, size=128. Ne pas remélanger les images.
+- Le test ne sert ni à entraîner, ni à régler, ni à choisir un modèle.
+- Ne pas committer data/, *.pth, *.pt, checkpoints/, outputs/, __pycache__/, .ipynb_checkpoints/.
+- Toute dégradation aléatoire utilise une graine fixe, écrite dans le code ou dans un fichier de config.
+- Citer dans le fichier concerné tout code repris de https://github.com/leftthomas/SRGAN.
+- Les images générées sont synthétiques. Ne jamais les présenter comme un diagnostic.
+- Modifications minimales. Pas de refactor ni de fichier non demandé.
+- Déclarer l'assistance de Cursor dans le README. Le code doit être relu, testé et modifié par les membres.
