@@ -7,3 +7,8 @@ Code généré avec l'assistance de Cursor, relu, testé et modifié par les mem
 
 ## Code repris
 SRGAN : https://github.com/leftthomas/SRGAN (si utilisé)
+
+## Dégradations
+- bicubic : HR 128 -> LR 32, resize bicubique (antialias)
+- blur_noise : flou gaussien (sigma 1.2), bicubique, bruit gaussien (std 0.015), seed = 1234 + indice
+Paramètres dans configs/data.yaml. Images en [0,1].
