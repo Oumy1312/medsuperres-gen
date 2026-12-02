@@ -1,0 +1,52 @@
+{
+  "dataset": "DermaMNIST",
+  "source": "MedMNIST+",
+  "size": 128,
+  "classes": {
+    "0": "actinic keratoses and intraepithelial carcinoma",
+    "1": "basal cell carcinoma",
+    "2": "benign keratosis-like lesions",
+    "3": "dermatofibroma",
+    "4": "melanoma",
+    "5": "melanocytic nevi",
+    "6": "vascular lesions"
+  },
+  "partitions": {
+    "train": {
+      "n_images": 7007,
+      "per_class": {
+        "0": 228,
+        "1": 359,
+        "2": 769,
+        "3": 80,
+        "4": 779,
+        "5": 4693,
+        "6": 99
+      }
+    },
+    "val": {
+      "n_images": 1003,
+      "per_class": {
+        "0": 33,
+        "1": 52,
+        "2": 110,
+        "3": 12,
+        "4": 111,
+        "5": 671,
+        "6": 14
+      }
+    },
+    "test": {
+      "n_images": 2005,
+      "per_class": {
+        "0": 66,
+        "1": 103,
+        "2": 220,
+        "3": 23,
+        "4": 223,
+        "5": 1341,
+        "6": 29
+      }
+    }
+  }
+}
