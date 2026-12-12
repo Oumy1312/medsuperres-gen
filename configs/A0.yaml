@@ -1,0 +1,52 @@
+# A0 : SRResNet entraîné depuis zéro, perte L1 seule.
+# Budget commun avec A : itérations, batch et graine doivent rester identiques.
+# Le test n'est jamais chargé. La sélection du checkpoint se fait sur val.
+experiment: A0
+seed: 1234
+
+data:
+  config_path: configs/data.yaml
+  mode: bicubic
+  batch_size: 16
+  num_workers: 0
+  drop_last: true
+
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 64
+  num_blocks: 16
+  kernel_head: 9
+  kernel_tail: 9
+  kernel_residual: 3
+  kernel_upsample: 3
+  scale: 4
+  upsample_factor: 2
+
+optim:
+  name: adam
+  lr: 0.0001
+  betas: [0.9, 0.999]
+  weight_decay: 0.0
+
+loss:
+  name: l1
+
+train:
+  iterations: 100000
+  val_every_steps: 1000
+  log_every_steps: 50
+  checkpoint_minutes: 30
+  deterministic: true
+  select_metric: psnr
+  resume: null
+
+paths:
+  checkpoint_dir: checkpoints/A0
+  log_name: log.json
+
+metrics:
+  data_range: 1.0
+
+amp:
+  enabled: true
