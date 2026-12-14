@@ -13,9 +13,11 @@
 \maketitle
 
 \begin{abstract}
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
-Ce squelette décrit une super-résolution $\times 4$ (32 vers 128 px) de DermaMNIST par un SRResNet (A0, perte L1) et un SRGAN (A, L1 + LSGAN), comparés à un agrandissement bicubique.
-Les chiffres ne sont pas rédigés ici : ils sont insérés depuis \texttt{results/} et recopiés dans \texttt{faits\_chiffres.md}.
+Budget réduit (CPU). Ce n'est pas le budget complet.
+Sur le test, le PSNR moyen vaut 36.570505808777376 pour le bicubique, 11.524414027367754 pour A0 et 14.493077962557944 pour A (\texttt{results/image\_metrics.csv}).
+Le F1 macro du bicubique est 0.21360100207594113 [IC 0.19948380506357705--0.22579802494291856] et celui des images HR est 0.21445691232336372 [IC 0.20014969615529232--0.22659306319666753] ; le champ \texttt{overlap} vaut True, donc on ne conclut pas à un gain.
+A0 et A sont en dessous, et leur champ \texttt{overlap} vaut False.
+Les images produites ne sont pas un diagnostic.
 \end{abstract}
 
 \noindent\textbf{Mots-clés :} super-résolution, SRGAN, DermaMNIST, lésion cutanée, évaluation aval.
@@ -23,7 +25,7 @@ Les chiffres ne sont pas rédigés ici : ils sont insérés depuis \texttt{resul
 \section{Introduction et problématique}
 Les images dermatoscopiques de DermaMNIST sont fournies en 128 px.
 La question est de savoir si un générateur entraîné depuis zéro, à partir d'une basse résolution obtenue par sous-échantillonnage bicubique, restitue une image 128 px utile pour un classifieur gelé.
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+La réponse lue ici vient du budget réduit (CPU), avec \texttt{iterations\_cible} égal à 20 dans \texttt{results/timing.json}. Elle ne remplace pas le budget complet.
 
 \section{Travaux connexes}
 Ledig et al.\ proposent SRGAN : un générateur résiduel et une perte adversariale.
@@ -33,7 +35,7 @@ SRResNet et SRGAN sont décrits par Ledig et al.
 Le discriminateur est un PatchGAN (Isola et al.).
 La perte adversariale du mode A est une LSGAN (Mao et al.), pas la perte du dépôt d'origine.
 LPIPS (Zhang et al.) et un ResNet-18 (He et al.) servent seulement à l'évaluation.
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Ces références sont celles des méthodes présentes dans le code.
 
 \section{Données et protocole}
 DermaMNIST 128, partitions officielles train, validation et test.
@@ -45,7 +47,7 @@ Le bicubique n'utilise pas cette graine.
 LPIPS est calculé avec le backbone alex, uniquement en évaluation.
 Le classifieur est un ResNet-18 distinct de tout réseau de perte, entraîné sur les HR du train avec une perte pondérée, trois graines, sélection sur la validation, puis gelé.
 Aucun poids préentraîné n'entre dans l'entraînement du générateur, du discriminateur ou du classifieur.
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Le run dont les tableaux sont tirés a pour appareil \texttt{cpu} et pour temps GPU 0.0, lus dans \texttt{results/timing.json}.
 
 \section{Méthode}
 \subsection{Générateur}
@@ -59,7 +61,6 @@ A0 : L1.
 A : L1 + $\lambda_{\mathrm{adv}}$ fois une LSGAN.
 $\lambda_{\mathrm{adv}}$ est la valeur de la clé \texttt{loss.lambda\_adv}, lue dans \texttt{configs/A.yaml}.
 Pas de perte VGG, pas de réseau préentraîné dans l'entraînement.
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
 
 \section{Résultats}
 % BUDGET
@@ -73,26 +74,53 @@ Si un fichier manque, la cellule reste TODO.
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/zooms.png}{\includegraphics[width=\textwidth]{../figures/zooms.png}}{TODO : figures/zooms.png}
-\caption{Quatre indices fixés dans \texttt{configs/figures.yaml}. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne : zoom sur le bord de lésion (Sobel de l'image HR).}
+\caption{Quatre indices fixés dans \texttt{configs/figures.yaml}. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne : zoom sur le bord de lésion (Sobel de l'image HR). Budget réduit (CPU).}
 \end{figure}
+
+Sur ces quatre indices, le bicubique garde la forme de la lésion, avec un bord adouci.
+A0 et A montrent un cadre sombre, un centre flou et un damier dans le zoom.
+Le bord de lésion et les poils visibles sur la HR ne sont pas restitués.
+Ce constat visuel va dans le même sens que les métriques du test : le LPIPS moyen vaut 0.2727235783736902 pour le bicubique, 0.6909971718776255 pour A0 et 0.685375053983674 pour A.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/failures.png}{\includegraphics[width=\textwidth]{../figures/failures.png}}{TODO : figures/failures.png}
-\caption{Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR.}
+\caption{Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR. Budget réduit (CPU).}
 \end{figure}
+
+Les quatre plus grands LPIPS de \texttt{results/per\_image.csv} parmi A0 et A sont tous des images A :
+indice 1379, LPIPS 0.9199838042259216 ;
+indice 120, LPIPS 0.9130391478538513 ;
+indice 209, LPIPS 0.9101178646087646 ;
+indice 1105, LPIPS 0.9007358551025391.
+La rangée du bas montre le même type d'image inachevée là où le vote du classifieur change entre SR et HR.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/curves_a0_a.png}{\includegraphics[width=\textwidth]{../figures/curves_a0_a.png}}{TODO : figures/curves\_a0\_a.png}
-\caption{Perte d'entraînement et PSNR de validation, lus dans les \texttt{log.json}.}
+\caption{Perte d'entraînement et PSNR de validation, lus dans les \texttt{log.json}. Budget réduit (CPU).}
 \end{figure}
 
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
-Ne pas conclure à un gain si le champ \texttt{overlap} de \texttt{results/downstream.json} est vrai.
+Les courbes de perte descendent sur les itérations exécutées.
+Le temps mur vaut 225.34004979996826 s pour A0 et 384.04798479998135 s pour A (\texttt{results/timing.json}).
+Ne pas conclure à un gain si le champ \texttt{overlap} vaut True.
 
 \section{Discussion}
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Budget réduit (CPU). Les chiffres qui suivent sont copiés de \texttt{results/}. Ils ne décrivent pas le budget complet.
+
+Le bicubique reste au-dessus de A0 et de A sur le test : PSNR moyen 36.570505808777376 contre 11.524414027367754 et 14.493077962557944 ; SSIM moyen 0.8973533307524988 contre 0.34197291392935186 et 0.28936338121456995.
+Le PSNR moyen de A dépasse celui de A0, mais son SSIM moyen est plus bas. Aucune de ces deux variantes ne rattrape le bicubique sur ce budget.
+
+Le F1 macro de A est 0.05875987335059016 [IC 0.05315807371129183--0.06448646072831317], celui de A0 est 0.046516377292308085 [IC 0.0422306863719191--0.05043877313068985].
+Le champ \texttt{overlap} de A vaut False et celui de A0 vaut False.
+Face aux images HR, les intervalles ne se recouvrent pas : le F1 macro HR est 0.21445691232336372 [IC 0.20014969615529232--0.22659306319666753], avec \texttt{overlap\_with\_hr} égal à False pour A0 et pour A.
+Face au bicubique, \texttt{overlap\_with\_bicubic} vaut aussi False.
+La séparation des intervalles n'est pas un gain : les moyennes de A0 et de A sont plus basses.
+
+Entre le bicubique et les HR, les intervalles se recouvrent (\texttt{overlap} True pour les deux lignes). On ne conclut pas à un gain du bicubique sur les HR, ni l'inverse.
+
+Le rappel de la classe 5, majoritaire, vaut 0.6025354213273677 sur les HR, 0.6020382798906289 sur le bicubique, 0.0 sur A0 et 0.002982848620432513 sur A (\texttt{results/downstream.csv}).
+Les zooms montrent que le bord de lésion n'est pas reconstruit. Les images restent synthétiques et sans prétention diagnostique.
 
 \section{Limites}
 \begin{itemize}
@@ -105,10 +133,14 @@ TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
 \end{itemize}
 
 \section{Conclusion}
-TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Sur le budget réduit (CPU), 20 itérations, temps GPU 0.0, le bicubique domine A0 et A en PSNR, en SSIM et en LPIPS, et le classifieur gelé ne gagne rien à recevoir A0 ou A à la place des HR ou du bicubique.
+Le champ \texttt{overlap} entre bicubique et HR est True : pas de gain annoncé de ce côté.
+Ce run n'est pas le résultat du budget complet.
 
 \section{Contributions des membres}
-TODO : à rédiger par les membres.
+Lakhdar Oumayma, compte git Oumy1312, adresse oumaymalakhdar6@gmail.com : tous les commits de \texttt{main} présents dans \texttt{git log}.
+Laared Kholoud : autrice du projet, nommée avec Lakhdar Oumayma. Aucun commit ne porte son nom, donc ce texte ne lui attribue pas de module.
+Le code a été produit avec l'assistance de Cursor et doit être relu par les deux autrices.
 
 \begin{thebibliography}{9}
 \bibitem{ledig2017} C.~Ledig et al.
