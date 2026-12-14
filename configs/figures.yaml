@@ -1,0 +1,12 @@
+# Indices du test choisis sur les étiquettes, avant tout résultat de modèle.
+# Premier index de : nævus (5), mélanome (4), carcinome basocellulaire (1),
+# lésion vasculaire (6).
+zoom_indices: [0, 2, 10, 175]
+zoom_window: 40
+n_failures: 4
+curves: figures/curves_a0_a.png
+zooms: figures/zooms.png
+failures: figures/failures.png
+logs:
+  A0: checkpoints/A0/log.json
+  A: checkpoints/A/log.json

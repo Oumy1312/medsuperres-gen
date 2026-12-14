@@ -33,7 +33,9 @@ loss:
   name: l1
 
 train:
-  iterations: 100000
+  iterations: 20
+  iterations_complet: 100000
+  iterations_cpu_reduit: 20
   val_every_steps: 1000
   log_every_steps: 50
   checkpoint_minutes: 30

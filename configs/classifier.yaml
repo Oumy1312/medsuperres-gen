@@ -1,0 +1,14 @@
+# ResNet-18 entraîné depuis zéro sur les HR du train.
+# Sélection sur le F1 macro de validation. Le test n'est pas lu.
+# Poids de classe : w_c = N / (C * n_c), calculés sur le train.
+epochs: 1
+epochs_complet: 10
+epochs_cpu_reduit: 1
+batch_size: 32
+num_workers: 0
+lr: 0.001
+seeds: [0, 1, 2]
+n_classes: 7
+checkpoint_dir: checkpoints/classifier
+data_config: configs/data.yaml
+mode: bicubic

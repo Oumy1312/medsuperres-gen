@@ -1,0 +1,16 @@
+# Évaluation sur le test. Aucun choix de checkpoint ici :
+# on charge best.pt, déjà sélectionné par le PSNR de validation.
+data_config: configs/data.yaml
+batch_size: 16
+lpips_net: alex
+data_range: 1.0
+methods: [bicubic, A0, A]
+checkpoints:
+  A0: checkpoints/A0/best.pt
+  A: checkpoints/A/best.pt
+configs:
+  A0: configs/A0.yaml
+  A: configs/A.yaml
+output_summary: results/image_metrics.csv
+output_per_image: results/per_image.csv
+std_ddof: 1

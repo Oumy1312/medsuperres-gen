@@ -1,4 +1,8 @@
-"""DermaMNIST pairs (LR, HR, label). No random augmentation."""
+"""Paires DermaMNIST (LR, HR, étiquette). Pas d'augmentation aléatoire.
+
+En mode blur_noise, graine = 1234 + indice de l'image.
+Le bicubique n'ajoute pas de bruit.
+"""
 import numpy as np
 import torch
 import yaml
@@ -35,6 +39,7 @@ class DermaSRDataset(Dataset):
         hr = torch.from_numpy(image).permute(2, 0, 1).to(dtype=torch.float32).div_(255.0)
         seed = None
         if self.mode == "blur_noise":
+            # graine = 1234 + indice de l'image (noise_seed du YAML + index).
             seed = int(self.cfg["noise_seed"]) + int(index)
         lr = degrade(hr, self.mode, seed=seed, config_path=self.config_path)
         label = int(self.labels[index])

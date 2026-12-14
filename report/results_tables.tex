@@ -1,0 +1,40 @@
+\paragraph{Budget} budget réduit (CPU)
+\paragraph{Métriques image (test)}
+\begin{tiny}\begin{tabular}{llllllll}
+\hline
+method & n & psnr\_mean & psnr\_std & ssim\_mean & ssim\_std & lpips\_mean & lpips\_std \\
+\hline
+bicubic & 2005 & 36.570505808777376 & 3.4286662709571205 & 0.8973533307524988 & 0.054816315527827536 & 0.2727235783736902 & 0.06953492660586748 \\
+A0 & 2005 & 11.524414027367754 & 1.3284822542413566 & 0.34197291392935186 & 0.05111943317946941 & 0.6909971718776255 & 0.0691655924026115 \\
+A & 2005 & 14.493077962557944 & 1.3055935194705472 & 0.28936338121456995 & 0.038371209263191264 & 0.685375053983674 & 0.0752404203812092 \\
+\hline
+\end{tabular}\end{tiny}
+\paragraph{Évaluation aval (test)}
+\begin{tiny}\begin{tabular}{lllllllllllllllll}
+\hline
+condition & f1\_macro\_mean & f1\_macro\_std & precision\_macro\_mean & precision\_macro\_std & ci95\_low & ci95\_high & overlap & overlap\_with\_hr & overlap\_with\_bicubic & recall\_class\_0 & recall\_class\_1 & recall\_class\_2 & recall\_class\_3 & recall\_class\_4 & recall\_class\_5 & recall\_class\_6 \\
+\hline
+bicubic & 0.21360100207594113 & 0.051216051322361886 & 0.24079375968145475 & 0.06405545422047036 & 0.19948380506357705 & 0.22579802494291856 & True & True & False & 0.2626262626262626 & 0.2459546925566343 & 0.2636363636363636 & 0.3333333333333333 & 0.24813153961136025 & 0.6020382798906289 & 0.41379310344827586 \\
+A0 & 0.046516377292308085 & 0.017590610978293505 & 0.028741632143667695 & 0.012266614672245343 & 0.0422306863719191 & 0.05043877313068985 & False & False & False & 0.0 & 0.0 & 0.6272727272727273 & 0.0 & 0.4648729446935725 & 0.0 & 0.0 \\
+A & 0.05875987335059016 & 0.026539583346241746 & 0.07402622827092341 & 0.07227997008959826 & 0.05315807371129183 & 0.06448646072831317 & False & False & False & 0.31313131313131315 & 0.0 & 0.6575757575757576 & 0.17391304347826086 & 0.2526158445440957 & 0.002982848620432513 & 0.0 \\
+hr & 0.21445691232336372 & 0.051167858971623424 & 0.2423187149578001 & 0.06768647538678728 & 0.20014969615529232 & 0.22659306319666753 & True & False & True & 0.25252525252525254 & 0.2233009708737864 & 0.26363636363636367 & 0.3188405797101449 & 0.24962630792227206 & 0.6025354213273677 & 0.41379310344827586 \\
+\hline
+\end{tabular}\end{tiny}
+\paragraph{Temps}
+\begin{verbatim}
+{
+  "A0": {
+    "gpu_seconds": 0.0,
+    "wall_seconds": 225.34004979996826,
+    "iterations_cible": 20,
+    "device": "cpu",
+    "source": "checkpoints/A0/log.json"
+  },
+  "A": {
+    "gpu_seconds": 0.0,
+    "wall_seconds": 384.04798479998135,
+    "iterations_cible": 20,
+    "device": "cpu",
+    "source": "checkpoints/A/log.json"
+  }
+}\end{verbatim}

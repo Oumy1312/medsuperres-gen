@@ -1,0 +1,16 @@
+{
+  "A0": {
+    "gpu_seconds": 0.0,
+    "wall_seconds": 225.34004979996826,
+    "iterations_cible": 20,
+    "device": "cpu",
+    "source": "checkpoints/A0/log.json"
+  },
+  "A": {
+    "gpu_seconds": 0.0,
+    "wall_seconds": 384.04798479998135,
+    "iterations_cible": 20,
+    "device": "cpu",
+    "source": "checkpoints/A/log.json"
+  }
+}

@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\geometry{margin=2.3cm}
+\title{MedSuperRes Gen : super-résolution bicubique $\times 4$\\de lésions cutanées par SRResNet et SRGAN}
+\author{Laared Kholoud \and Lakhdar Oumayma}
+\date{EMSI, IA générative visuelle, Fiche 07}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Ce squelette décrit une super-résolution $\times 4$ (32 vers 128 px) de DermaMNIST par un SRResNet (A0, perte L1) et un SRGAN (A, L1 + LSGAN), comparés à un agrandissement bicubique.
+Les chiffres ne sont pas rédigés ici : ils sont insérés depuis \texttt{results/} et recopiés dans \texttt{faits\_chiffres.md}.
+\end{abstract}
+
+\noindent\textbf{Mots-clés :} super-résolution, SRGAN, DermaMNIST, lésion cutanée, évaluation aval.
+
+\section{Introduction et problématique}
+Les images dermatoscopiques de DermaMNIST sont fournies en 128 px.
+La question est de savoir si un générateur entraîné depuis zéro, à partir d'une basse résolution obtenue par sous-échantillonnage bicubique, restitue une image 128 px utile pour un classifieur gelé.
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Travaux connexes}
+Ledig et al.\ proposent SRGAN : un générateur résiduel et une perte adversariale.
+L'implémentation de référence du dépôt est \url{https://github.com/leftthomas/SRGAN}.
+DermaMNIST (MedMNIST v2, Yang et al.) reprend HAM10000.
+SRResNet et SRGAN sont décrits par Ledig et al.
+Le discriminateur est un PatchGAN (Isola et al.).
+La perte adversariale du mode A est une LSGAN (Mao et al.), pas la perte du dépôt d'origine.
+LPIPS (Zhang et al.) et un ResNet-18 (He et al.) servent seulement à l'évaluation.
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Données et protocole}
+DermaMNIST 128, partitions officielles train, validation et test.
+La basse résolution est un bicubique 32 px. Le test ne sert ni au choix des hyperparamètres, ni au choix du checkpoint.
+Le checkpoint retenu maximise le PSNR de validation.
+A0 et A partagent le générateur, le batch, la graine et le nombre d'itérations.
+Pour une dégradation aléatoire, graine = 1234 + indice de l'image.
+Le bicubique n'utilise pas cette graine.
+LPIPS est calculé avec le backbone alex, uniquement en évaluation.
+Le classifieur est un ResNet-18 distinct de tout réseau de perte, entraîné sur les HR du train avec une perte pondérée, trois graines, sélection sur la validation, puis gelé.
+Aucun poids préentraîné n'entre dans l'entraînement du générateur, du discriminateur ou du classifieur.
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Méthode}
+\subsection{Générateur}
+SRResNet : convolution $9\times 9$, 16 blocs résiduels (conv, BN, PReLU, conv, BN), saut long, deux PixelShuffle $\times 2$, convolution $9\times 9$.
+Pas de tanh, les images restent dans $[0,1]$. Aucun poids préentraîné.
+\subsection{Discriminateur}
+PatchGAN (carte de patches, conv / BatchNorm / LeakyReLU), sans sigmoïde. Utilisé seulement pour A.
+Aucun poids préentraîné.
+\subsection{Pertes}
+A0 : L1.
+A : L1 + $\lambda_{\mathrm{adv}}$ fois une LSGAN.
+$\lambda_{\mathrm{adv}}$ est la valeur de la clé \texttt{loss.lambda\_adv}, lue dans \texttt{configs/A.yaml}.
+Pas de perte VGG, pas de réseau préentraîné dans l'entraînement.
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Résultats}
+% BUDGET
+budget réduit (CPU)
+% /BUDGET
+Les tableaux ci-dessous sont produits par \texttt{scripts/fill\_report\_tables.py} à partir de \texttt{results/}.
+Les valeurs exactes sont aussi dans \texttt{faits\_chiffres.md}, produit par \texttt{scripts/make\_facts.py}.
+Si un fichier manque, la cellule reste TODO.
+\input{results_tables.tex}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{../figures/zooms.png}{\includegraphics[width=\textwidth]{../figures/zooms.png}}{TODO : figures/zooms.png}
+\caption{Quatre indices fixés dans \texttt{configs/figures.yaml}. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne : zoom sur le bord de lésion (Sobel de l'image HR).}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{../figures/failures.png}{\includegraphics[width=\textwidth]{../figures/failures.png}}{TODO : figures/failures.png}
+\caption{Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{../figures/curves_a0_a.png}{\includegraphics[width=\textwidth]{../figures/curves_a0_a.png}}{TODO : figures/curves\_a0\_a.png}
+\caption{Perte d'entraînement et PSNR de validation, lus dans les \texttt{log.json}.}
+\end{figure}
+
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+Ne pas conclure à un gain si le champ \texttt{overlap} de \texttt{results/downstream.json} est vrai.
+
+\section{Discussion}
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Limites}
+\begin{itemize}
+\item Le générateur peut halluciner des détails absents de la lésion réelle.
+\item Plusieurs images d'une même lésion peuvent être dans train et test.
+\item Une seule graine est utilisée pour le générateur.
+\item La dégradation est simulée (bicubique), ce n'est pas une acquisition basse résolution.
+\item Les images produites n'ont aucune prétention diagnostique.
+\item Un budget CPU réduit, s'il a été lancé, n'est pas le budget complet du YAML.
+\end{itemize}
+
+\section{Conclusion}
+TODO : à rédiger par les membres d'après les figures et faits\_chiffres.md.
+
+\section{Contributions des membres}
+TODO : à rédiger par les membres.
+
+\begin{thebibliography}{9}
+\bibitem{ledig2017} C.~Ledig et al.
+Photo-Realistic Single Image Super-Resolution Using a Generative Adversarial Network.
+CVPR, 2017. SRResNet et SRGAN.
+\bibitem{isola2017} P.~Isola, J.-Y.~Zhu, T.~Zhou, A.~A.~Efros.
+Image-to-Image Translation with Conditional Adversarial Networks.
+CVPR, 2017. PatchGAN.
+\bibitem{mao2017} X.~Mao, Q.~Li, H.~Xie, R.~Y.~K.~Lau, Z.~Wang, S.~P.~Smolley.
+Least Squares Generative Adversarial Networks.
+ICCV, 2017. LSGAN.
+\bibitem{zhang2018} R.~Zhang, P.~Isola, A.~A.~Efros, E.~Shechtman, O.~Wang.
+The Unreasonable Effectiveness of Deep Features as a Perceptual Metric.
+CVPR, 2018. LPIPS.
+\bibitem{he2016} K.~He, X.~Zhang, S.~Ren, J.~Sun.
+Deep Residual Learning for Image Recognition.
+CVPR, 2016. ResNet.
+\bibitem{leftthomas} Implémentation SRGAN.
+\url{https://github.com/leftthomas/SRGAN}.
+\bibitem{tschandl2018} P.~Tschandl, C.~Rosendahl, H.~Kittler.
+The HAM10000 dataset.
+Scientific Data, 2018.
+\bibitem{yang2023} J.~Yang et al.
+MedMNIST v2.
+Scientific Data, 2023.
+\end{thebibliography}
+
+\end{document}

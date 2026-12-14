@@ -87,3 +87,13 @@ class SRResNet(nn.Module):
         head = self.head(x)
         body = self.mid(self.residuals(head))
         return self.tail(self.upsample(head + body))
+
+
+def charger_generateur(cfg, chemin, device):
+    """Charge le générateur du checkpoint choisi sur la validation (`best.pt`)."""
+    modele = SRResNet(cfg)
+    etat = torch.load(chemin, map_location=device, weights_only=False)
+    modele.load_state_dict(etat["generator"])
+    modele.to(device)
+    modele.eval()
+    return modele

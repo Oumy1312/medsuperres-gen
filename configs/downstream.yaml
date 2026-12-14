@@ -1,0 +1,15 @@
+# Même protocole pour bicubique, A0, A et HR.
+# L'intervalle de confiance est un bootstrap du test, graine fixée ici.
+# overlap est vrai si l'IoU des intervalles dépasse overlap_iou_min.
+# Ce seuil est fixé avant de lire les résultats : il ne sert pas à choisir un modèle.
+data_config: configs/data.yaml
+eval_config: configs/eval.yaml
+classifier_config: configs/classifier.yaml
+batch_size: 16
+conditions: [bicubic, A0, A, hr]
+bootstrap_samples: 1000
+bootstrap_seed: 1234
+overlap_iou_min: 0.5
+output_csv: results/downstream.csv
+output_json: results/downstream.json
+output_predictions: results/predictions.csv

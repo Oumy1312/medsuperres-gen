@@ -1,4 +1,9 @@
-"""HR 128 px -> LR 32 px. Float tensors in [0, 1]. Parameters come from the yaml config."""
+"""HR 128 px -> LR 32 px. Tenseurs float dans [0, 1]. Paramètres dans le YAML.
+
+Le bicubique n'utilise pas de graine.
+Pour blur_noise, graine = 1234 + indice de l'image
+(1234 est noise_seed dans configs/data.yaml).
+"""
 import math
 
 import torch
@@ -39,7 +44,8 @@ def degrade(hr, mode, seed=None, config_path=DEFAULT_CONFIG):
 
     hr: float tensor, shape 3 x size_hr x size_hr, values in [0, 1].
     mode: "bicubic" or "blur_noise".
-    seed: used only by blur_noise. Pass noise_seed + image index.
+    seed : seulement pour blur_noise.
+    graine = 1234 + indice de l'image (noise_seed du YAML + index).
     """
     cfg = load_config(config_path)
     lr_size = int(cfg["size_hr"]) // int(cfg["scale"])
