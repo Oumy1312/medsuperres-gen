@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MedSuperRes Gen — soutenance</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #101418; font-family: "Segoe UI", sans-serif; color: #1f2933; overflow: hidden; }
+  .deck { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: top left; }
+  .slide {
+    display: none; width: 1280px; height: 720px; padding: 42px 64px 78px;
+    background: #f7f4ef; overflow: hidden;
+  }
+  .slide.active { display: block; }
+  h1 { font-size: 42px; line-height: 1.15; margin: 0 0 12px; }
+  h2 { font-size: 32px; margin: 0 0 18px; }
+  p, li { font-size: 22px; line-height: 1.35; }
+  ul { margin: 8px 0 0; padding-left: 1.2em; }
+  .sub { color: #52606d; font-size: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #d9e2ec; text-align: left; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  th { font-size: 16px; color: #52606d; }
+  img.schema { width: 100%; max-height: 520px; object-fit: contain; background: white; }
+  img.zooms { width: 100%; max-height: 460px; object-fit: contain; background: white; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: #1f2933; color: #f7f4ef; font-size: 14px;
+  }
+  button {
+    background: transparent; color: inherit; border: 1px solid #7b8794;
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit;
+  }
+  .notes {
+    display: none; margin-top: 16px; padding: 10px 14px;
+    background: #fff8e1; border-left: 4px solid #ef6c00; font-size: 16px;
+  }
+  body.show-notes .notes { display: block; }
+  .kicker { letter-spacing: 0.04em; text-transform: uppercase; font-size: 14px; color: #b45309; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide active">
+  <p class="kicker">EMSI · IA générative visuelle · Fiche 07 · 5 à 7 minutes</p>
+  <h1>MedSuperRes Gen</h1>
+  <p>Super-résolution ×4 de lésions cutanées DermaMNIST, de 32 px vers 128 px.</p>
+  <p>Laared Kholoud et Lakhdar Oumayma</p>
+  <p class="sub">Bicubique, A0 (SRResNet + L1), A (même générateur + LSGAN). Les images montrées ne sont pas un diagnostic.</p>
+  <p class="notes">Dire qui vous êtes et le sujet en une phrase. Annoncer les trois sorties comparées. 30 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Sujet, question, objectifs</h2>
+  <ul>
+    <li>Sujet : reconstruire une lésion 128 px à partir d'un bicubique 32 px.</li>
+    <li>Question : un réseau entraîné depuis zéro fait-il mieux que l'agrandissement bicubique ?</li>
+    <li>Objectif : même générateur, même budget, deux pertes. Le test ne choisit pas le modèle.</li>
+  </ul>
+  <p class="notes">Ne pas parler de diagnostic. Insister : le test n'a pas servi à choisir le checkpoint. 45 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Données</h2>
+  <ul>
+    <li>DermaMNIST 128, partitions officielles, non remélangées. Source des effectifs : stats.json.</li>
+    <li>Train 7007, validation 1003, test 2005. Sept classes. Le nævus : 4693 images sur 7007 au train.</li>
+    <li>Prétraitement : bicubique d'échelle 4 seulement. Tenseurs à 3 canaux, valeurs dans [0, 1].</li>
+  </ul>
+  <p class="notes">Citer les trois effectifs. Dire que la validation choisit le checkpoint et que le test arrive après. 45 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Modèle retenu</h2>
+  <img class="schema" src="../figures/architecture.png" alt="Schéma du pipeline SRResNet">
+  <p class="notes">Suivre le schéma de gauche à droite : HR, bicubique, SRResNet, sortie, puis A0 ou A. Dire que le ResNet-18 est seulement une évaluation. 60 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Entraînement</h2>
+  <ul>
+    <li>Générateur : 100000 itérations pour A0 et pour A. Ce n'est pas un nombre d'époques. Source : results/timing.json.</li>
+    <li>Même graine 1234, batch 16, Adam, learning rate 0.0001. Checkpoint : meilleur PSNR de validation.</li>
+    <li>Classifieur aval, à part : 10 époques, trois graines. Source : results/classifier_weights.json.</li>
+    <li>GPU : 4246.014398880027 s pour A0, 10934.180411979567 s pour A.</li>
+  </ul>
+  <p class="notes">Un seul chiffre à retenir : 100000 itérations, identiques pour les deux modèles. 45 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Métriques sur le test (n = 2005)</h2>
+  <table>
+    <tr><th>Sortie</th><th>PSNR</th><th>SSIM</th><th>LPIPS (plus bas, plus proche)</th></tr>
+    <tr><td>Bicubique</td><td>36.57050580940087</td><td>0.8973533350036031</td><td>0.2727237681349614</td></tr>
+    <tr><td>A0</td><td>37.62924606980716</td><td>0.9190679483282893</td><td>0.19665729606946805</td></tr>
+    <tr><td>A</td><td>36.129702447193814</td><td>0.889932020287264</td><td>0.06448997666785247</td></tr>
+  </table>
+  <p>Classifieur : le champ overlap vaut True pour le bicubique, A0, A et les HR. On ne conclut pas à un gain.</p>
+  <p class="notes">Lire le sens, pas tous les décimaux : A0 gagne PSNR et SSIM, A a le LPIPS le plus bas, le classifieur ne départage pas. 60 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Avant / après</h2>
+  <img class="zooms" src="../figures/zooms.png" alt="LR, bicubique, A0, A et HR sur quatre indices">
+  <p class="sub">Colonnes : LR, bicubique, A0, A, HR. Indices fixés dans configs/figures.yaml avant les résultats.</p>
+  <p class="notes">Montrer une ligne : le bicubique est flou, A0 et A retrouvent la lésion et des poils. Ne pas dire que c'est un meilleur diagnostic. 45 secondes.</p>
+</section>
+
+<section class="slide">
+  <h2>Ce qu'on retient</h2>
+  <ul>
+    <li>A0, perte L1, est au-dessus du bicubique en PSNR et en SSIM.</li>
+    <li>A, avec la LSGAN, a le LPIPS le plus bas, et un PSNR un peu en dessous du bicubique.</li>
+    <li>Les intervalles du classifieur se recouvrent : pas de gain annoncé de ce côté.</li>
+    <li>Limite : dégradation simulée, et une même lésion peut apparaître dans train et test.</li>
+  </ul>
+  <p class="notes">Fermer sur ces trois phrases. Si on vous coupe, ne gardez que la première et la troisième. 30 secondes.</p>
+</section>
+
+</div>
+<div class="bar">
+  <span id="pos">1 / 8</span>
+  <span>Flèches : changer de slide · N : notes · viser 5 à 7 minutes</span>
+  <button type="button" id="notes">Notes</button>
+</div>
+<script>
+const slides = Array.from(document.querySelectorAll(".slide"));
+const deck = document.querySelector(".deck");
+let i = 0;
+function fit() {
+  const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 48) / 720);
+  deck.style.transform = "scale(" + s + ")";
+}
+window.addEventListener("resize", fit);
+fit();
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle("active", k === i));
+  document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") show(i + 1);
+  if (e.key === "ArrowLeft" || e.key === "PageUp") show(i - 1);
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+  if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+});
+document.getElementById("notes").addEventListener("click", () => {
+  document.body.classList.toggle("show-notes");
+});
+</script>
+</body>
+</html>

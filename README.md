@@ -40,6 +40,10 @@ Le budget est dans `configs/A0.yaml` et `configs/A.yaml` :
 
 Le pipeline recopie la valeur choisie dans `train.iterations`. Les deux fichiers doivent porter le même nombre. Cette limite CPU est un raccourci de calcul, pas un résultat scientifique. `rebuild_report.py` régénère les figures, les tableaux et `report/faits_chiffres.md` sans relancer l'entraînement. Il retire le label « budget réduit (CPU) » seulement quand les deux `log.json` ont atteint `iterations_complet`.
 
+## Soutenance
+
+Le schéma du pipeline est `figures/architecture.png`. Les slides pour 5 à 7 minutes sont dans `presentation/index.html` : ouvrir le fichier dans un navigateur, puis F11.
+
 ## Budget des résultats présents
 
 <!-- BUDGET -->
