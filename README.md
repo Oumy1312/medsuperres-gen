@@ -2,7 +2,7 @@
 
 Super-résolution x4 (32 -> 128 px) de lésions cutanées, SRGAN, DermaMNIST 128 (MedMNIST+).
 
-Groupe : Lakhdar Oumayma, Laared Kholoud.
+Groupe : Kholoud Laared, Oumayma Lakhdar, Hilal Sellami.
 
 Les images générées sont synthétiques. Elles ne constituent pas un diagnostic.
 
@@ -42,7 +42,7 @@ Le pipeline recopie la valeur choisie dans `train.iterations`. Les deux fichiers
 
 ## Soutenance
 
-Le schéma du pipeline est `figures/architecture.png`. Les slides pour 5 à 7 minutes sont dans `presentation/index.html` : ouvrir le fichier dans un navigateur, puis F11.
+Le schéma du pipeline est `figures/architecture.png`. Les slides pour 5 à 7 minutes sont dans `presentation/index.html` : ouvrir le fichier dans un navigateur, puis F11. Le PDF à remettre est `report/MedSuperRes_Gen.pdf`.
 
 ## Budget des résultats présents
 

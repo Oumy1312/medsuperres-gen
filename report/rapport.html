@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MedSuperRes Gen — Kholoud Laared, Oumayma Lakhdar, Hilal Sellami</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", Georgia, serif; color: #1f2933; line-height: 1.45; font-size: 11.5pt; margin: 0; }
+  h1 { font-size: 20pt; line-height: 1.25; text-align: center; margin: 0 0 8px; }
+  .authors, .meta { text-align: center; margin: 0 0 6px; }
+  .authors { font-size: 13pt; }
+  h2 { font-size: 14pt; margin: 22px 0 8px; border-bottom: 1px solid #d9e2ec; padding-bottom: 3px; }
+  h3 { font-size: 12pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  img { width: 100%; }
+  figcaption { font-size: 9.5pt; color: #52606d; margin: 4px 0 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 8px 0 12px; }
+  th, td { border: 1px solid #d9e2ec; padding: 4px 5px; text-align: center; font-variant-numeric: tabular-nums; }
+  th { background: #f4f7fb; }
+  ul { margin: 6px 0 6px 1.2em; }
+  .abstract { background: #f7f4ef; padding: 10px 12px; margin: 14px 0; }
+  code { font-family: Consolas, monospace; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<h1>MedSuperRes Gen : super-résolution bicubique ×4 de lésions cutanées par SRResNet et SRGAN</h1>
+<p class="authors">Kholoud Laared, Oumayma Lakhdar et Hilal Sellami</p>
+<p class="meta">EMSI, IA générative visuelle, Fiche 07</p>
+
+<div class="abstract">
+<p>Budget complet, appareil cuda, iterations_cible égal à 100000 (<code>results/timing.json</code>).</p>
+<p>Sur le test, le PSNR moyen vaut 36.57050580940087 pour le bicubique, 37.62924606980716 pour A0 et 36.129702447193814 pour A (<code>results/image_metrics.csv</code>).</p>
+<p>Les F1 macro du bicubique, de A0, de A et des HR ont tous le champ overlap à True : on ne conclut pas à un gain du classifieur.</p>
+<p>Les images produites ne sont pas un diagnostic.</p>
+</div>
+<p><strong>Mots-clés :</strong> super-résolution, SRGAN, DermaMNIST, lésion cutanée, évaluation aval.</p>
+
+<h2>1. Introduction</h2>
+<h3>Sujet</h3>
+<p>MedSuperRes Gen reconstruit une lésion cutanée DermaMNIST en 128 px à partir d'une image 32 px. La basse résolution est obtenue par un sous-échantillonnage bicubique d'échelle 4 (<code>configs/data.yaml</code>).</p>
+<h3>Problématique</h3>
+<p>Un générateur entraîné depuis zéro restitue-t-il une image plus utile qu'un agrandissement bicubique, au sens du PSNR, du SSIM, du LPIPS, et d'un classifieur gelé ?</p>
+<h3>Objectifs</h3>
+<p>Comparer trois sorties sur les mêmes images : le bicubique, sans modèle ; A0, un SRResNet entraîné avec une perte L1 ; A, le même générateur avec une L1 et une LSGAN. A0 et A partagent la graine, le batch, le générateur et le nombre d'itérations. Le test ne sert ni à régler, ni à choisir le checkpoint. Les images produites sont synthétiques : elles ne sont pas un diagnostic. Les chiffres viennent du budget complet : iterations_cible vaut 100000 pour A0 et pour A dans <code>results/timing.json</code>.</p>
+
+<h2>2. Étude bibliographique</h2>
+<p>Ledig et al. décrivent SRResNet, un générateur résiduel pour la super-résolution, et SRGAN, qui ajoute une perte adversariale. L'architecture du générateur suit l'implémentation https://github.com/leftthomas/SRGAN. La différence assumée est la perte du mode A : une LSGAN (Mao et al.), pas la perte adversariale du dépôt d'origine. Le discriminateur est un PatchGAN (Isola et al.) : il juge des patches, pas une seule note sur l'image entière. DermaMNIST (MedMNIST v2, Yang et al.) reprend les images dermatoscopiques HAM10000 (Tschandl et al.). LPIPS (Zhang et al.) mesure une distance perceptuelle. Le ResNet-18 (He et al.) sert de classifieur aval, distinct de tout réseau de perte. Ces références sont celles des méthodes présentes dans le code. Aucune autre méthode n'a été entraînée.</p>
+
+<h2>3. Solution proposée</h2>
+<p>Le modèle retenu est un SRResNet. Deux entraînements seulement : A0 et A. Le bicubique n'est pas un modèle appris. Il sert de référence, parce que la dégradation elle-même est bicubique.</p>
+<h3>Entrées, blocs et sorties</h3>
+<p>L'entrée HR est l'image DermaMNIST 128×128×3, dans [0, 1]. L'entrée du générateur est la LR 32×32×3. Le générateur enchaîne une convolution 9×9, 16 blocs résiduels (conv, BN, PReLU, conv, BN), un saut long, deux PixelShuffle ×2, puis une convolution 9×9. La sortie est une image SR 128×128×3, sans tanh. A0 compare cette sortie à la HR avec une L1. A ajoute un PatchGAN, sans sigmoïde, et une LSGAN pondérée par λ_adv. λ_adv est la valeur de la clé loss.lambda_adv, lue dans <code>configs/A.yaml</code>. Aucun poids préentraîné n'entre dans le générateur ni dans le discriminateur. Pas de perte VGG.</p>
+<figure>
+<img src="../figures/architecture.png" alt="Schéma du pipeline">
+<figcaption>Figure 1. Étapes du pipeline. La LR entre dans le SRResNet. A0 et A lisent la même sortie. L'évaluation est faite après le choix du checkpoint.</figcaption>
+</figure>
+
+<h2>4. Expérimentation</h2>
+<h3>Jeu de données</h3>
+<p>DermaMNIST 128, fichier distribué par MedMNIST+, images d'origine HAM10000. Sept classes. Les effectifs lus dans <code>stats.json</code> sont 7007 images d'entraînement, 1003 de validation et 2005 de test. Les partitions officielles ne sont pas remélangées. Au train, la classe nævus compte 4693 images sur 7007. Le format utilisé par le code est un tenseur à 3 canaux, valeurs dans [0, 1], côté 128 px (<code>configs/data.yaml</code>).</p>
+<h3>Prétraitement</h3>
+<p>La seule dégradation d'entraînement et d'évaluation est le bicubique d'échelle 4 : 128 px vers 32 px, avec antialias. Le bicubique n'utilise pas de graine. Pour une dégradation aléatoire, qui n'est pas celle de ce run, graine = 1234 + indice de l'image.</p>
+<h3>Entraînement, validation et test</h3>
+<p>A0 et A sont entraînés depuis zéro, sur le train, avec la même graine 1234, le même batch 16 et Adam (learning rate 0.0001, betas 0.9 et 0.999), lus dans <code>configs/A0.yaml</code> et <code>configs/A.yaml</code>. Le générateur n'est pas compté en époques : le budget est un nombre d'itérations. La validation sert à garder le checkpoint de plus haut PSNR. Le test est chargé seulement au moment des tableaux, après ce choix. L'appareil du run est cuda. Le temps GPU vaut 4246.014398880027 s pour A0 et 10934.180411979567 s pour A (<code>results/timing.json</code>). Le classifieur aval est un ResNet-18 séparé, entraîné sur les HR du train, perte pondérée, graines 0, 1 et 2, puis gelé. <code>results/classifier_weights.json</code> indique 10 époques pour ce classifieur.</p>
+
+<h2>5. Résultats</h2>
+<p>A0 et A ont chacun iterations_cible égal à 100000 (<code>results/timing.json</code>). Ce budget n'est pas un nombre d'époques du générateur. La validation est lue toutes les 1000 itérations et le checkpoint retenu maximise le PSNR de validation. Le classifieur a 10 époques. Les cellules ci-dessous sont copiées de <code>results/</code>.</p>
+<table>
+<tr><th>Méthode</th><th>n</th><th>PSNR moyen</th><th>PSNR écart-type</th><th>SSIM moyen</th><th>SSIM écart-type</th><th>LPIPS moyen</th><th>LPIPS écart-type</th></tr>
+<tr><td>bicubique</td><td>2005</td><td>36.57050580940087</td><td>3.4286662753062367</td><td>0.8973533350036031</td><td>0.054816323186235756</td><td>0.2727237681349614</td><td>0.06953504817590092</td></tr>
+<tr><td>A0</td><td>2005</td><td>37.62924606980716</td><td>3.197740249226858</td><td>0.9190679483282893</td><td>0.038698827963203</td><td>0.19665729606946805</td><td>0.058021244907600335</td></tr>
+<tr><td>A</td><td>2005</td><td>36.129702447193814</td><td>3.058536015212593</td><td>0.889932020287264</td><td>0.04717561032588363</td><td>0.06448997666785247</td><td>0.0256084987617515</td></tr>
+</table>
+<table>
+<tr><th>Condition</th><th>F1 macro</th><th>Écart-type</th><th>IC 95 bas</th><th>IC 95 haut</th><th>overlap</th></tr>
+<tr><td>bicubique</td><td>0.3920612771979352</td><td>0.04300652377244045</td><td>0.3650492008314966</td><td>0.4165685140479754</td><td>True</td></tr>
+<tr><td>A0</td><td>0.39613132726857714</td><td>0.036596104505866395</td><td>0.368764240566111</td><td>0.41999262444260826</td><td>True</td></tr>
+<tr><td>A</td><td>0.3946302807544724</td><td>0.035937085108288296</td><td>0.36648021014125537</td><td>0.4186483293674103</td><td>True</td></tr>
+<tr><td>HR</td><td>0.39449088746637884</td><td>0.025120154627084033</td><td>0.3662653456667196</td><td>0.41797990383622274</td><td>True</td></tr>
+</table>
+<p>Temps mur : 6750.40242088701 s pour A0 et 13714.033753906622 s pour A. Temps GPU : 4246.014398880027 s pour A0 et 10934.180411979567 s pour A.</p>
+<figure>
+<img src="../figures/zooms.png" alt="Comparaison avant après">
+<figcaption>Figure 2. Quatre indices fixés dans configs/figures.yaml. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne de chaque paire : zoom sur le bord de lésion.</figcaption>
+</figure>
+<p>Sur ces quatre indices, le bicubique garde la forme de la lésion, avec un bord adouci. A0 et A montrent la lésion et des poils, plus proches de la HR que le seul agrandissement flou. Le LPIPS moyen vaut 0.2727237681349614 pour le bicubique, 0.19665729606946805 pour A0 et 0.06448997666785247 pour A.</p>
+<figure>
+<img src="../figures/failures.png" alt="Plus grands LPIPS">
+<figcaption>Figure 3. Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR.</figcaption>
+</figure>
+<p>Les quatre plus grands LPIPS de <code>results/per_image.csv</code> parmi A0 et A sont tous des images A0 : indice 1451, LPIPS 0.4275718331336975 ; indice 182, LPIPS 0.41689980030059814 ; indice 1844, LPIPS 0.41081148386001587 ; indice 1456, LPIPS 0.3988020420074463.</p>
+<figure>
+<img src="../figures/curves_a0_a.png" alt="Courbes d'entraînement">
+<figcaption>Figure 4. Perte d'entraînement et PSNR de validation, lus dans les log.json.</figcaption>
+</figure>
+
+<h2>6. Discussion</h2>
+<h3>Pourquoi ces modèles</h3>
+<p>Le bicubique est la référence naturelle : la basse résolution a été fabriquée par le même type d'agrandissement, et aucun paramètre n'est appris. A0 reprend le générateur SRResNet de Ledig et al., avec une L1, pour voir si un réseau entraîné depuis zéro améliore la fidélité pixel à pixel. A garde ce générateur et ce budget, et ajoute une LSGAN à petit poids, pour voir si la perte adversariale change la distance perceptuelle sans changer le protocole. Le ResNet-18 n'est pas un modèle de super-résolution. Il sert à vérifier si la sortie change la décision d'un classifieur gelé.</p>
+<h3>Lecture des performances</h3>
+<p>Le PSNR moyen de A0, 37.62924606980716, est au-dessus du bicubique, 36.57050580940087. Celui de A, 36.129702447193814, est en dessous. Le SSIM moyen suit le même ordre : 0.9190679483282893 pour A0, 0.8973533350036031 pour le bicubique, 0.889932020287264 pour A. Le LPIPS moyen, plus bas quand la distance perceptuelle est plus faible, vaut 0.06448997666785247 pour A, 0.19665729606946805 pour A0 et 0.2727237681349614 pour le bicubique.</p>
+<p>Le F1 macro de A est 0.3946302807544724 [IC 0.36648021014125537–0.4186483293674103], celui de A0 est 0.39613132726857714 [IC 0.368764240566111–0.41999262444260826]. Le champ overlap de A vaut True et celui de A0 vaut True. Face aux HR, le F1 macro est 0.39449088746637884 [IC 0.3662653456667196–0.41797990383622274], avec overlap_with_hr égal à True pour A0 et pour A. Face au bicubique, overlap_with_bicubic vaut aussi True. Les intervalles se recouvrent : on ne conclut pas à un gain du classifieur.</p>
+<p>Le rappel de la classe 5 vaut 0.6480238627889635 sur les HR, 0.6621923937360178 sur le bicubique, 0.652995277156351 sur A0 et 0.6534924185930898 sur A (<code>results/downstream.csv</code>). Les images restent synthétiques et sans prétention diagnostique.</p>
+
+<h2>7. Limites</h2>
+<ul>
+<li>Le générateur peut halluciner des détails absents de la lésion réelle.</li>
+<li>Plusieurs images d'une même lésion peuvent être dans train et test.</li>
+<li>Une seule graine est utilisée pour le générateur.</li>
+<li>La dégradation est simulée (bicubique), ce n'est pas une acquisition basse résolution.</li>
+<li>Les images produites n'ont aucune prétention diagnostique.</li>
+<li>Un ancien essai CPU de 20 itérations n'est pas le résultat présenté dans les tableaux.</li>
+</ul>
+
+<h2>8. Conclusion</h2>
+<p>Sur le budget complet, A0 dépasse le bicubique en PSNR et en SSIM, et A a le LPIPS moyen le plus bas. Le champ overlap vaut True pour le bicubique, A0, A et les HR : on ne conclut pas à un gain du classifieur. Les images n'ont aucune prétention diagnostique.</p>
+
+<h2>Membres</h2>
+<p>Le rapport est rendu par Kholoud Laared, Oumayma Lakhdar et Hilal Sellami. Les commits de main présents dans git log sont ceux du compte Oumy1312, adresse oumaymalakhdar6@gmail.com. Le code a été produit avec l'assistance de Cursor et doit être relu par les trois membres.</p>
+
+<h2>Références</h2>
+<p>Ledig et al., CVPR 2017, SRResNet et SRGAN. Isola et al., CVPR 2017, PatchGAN. Mao et al., ICCV 2017, LSGAN. Zhang et al., CVPR 2018, LPIPS. He et al., CVPR 2016, ResNet. Implémentation https://github.com/leftthomas/SRGAN. Tschandl, Rosendahl et Kittler, Scientific Data 2018, HAM10000. Yang et al., Scientific Data 2023, MedMNIST v2.</p>
+</body>
+</html>

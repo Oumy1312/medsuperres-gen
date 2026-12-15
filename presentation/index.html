@@ -9,31 +9,36 @@
   html, body { margin: 0; height: 100%; background: #101418; font-family: "Segoe UI", sans-serif; color: #1f2933; overflow: hidden; }
   .deck { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: top left; }
   .slide {
-    display: none; width: 1280px; height: 720px; padding: 42px 64px 78px;
+    display: none; position: relative; width: 1280px; height: 720px; padding: 36px 70px 28px;
     background: #f7f4ef; overflow: hidden;
   }
-  .slide.active { display: block; }
-  h1 { font-size: 42px; line-height: 1.15; margin: 0 0 12px; }
-  h2 { font-size: 32px; margin: 0 0 18px; }
-  p, li { font-size: 22px; line-height: 1.35; }
-  ul { margin: 8px 0 0; padding-left: 1.2em; }
-  .sub { color: #52606d; font-size: 20px; }
-  table { border-collapse: collapse; width: 100%; font-size: 18px; margin-top: 8px; }
-  th, td { border-bottom: 1px solid #d9e2ec; text-align: left; padding: 6px 8px; font-variant-numeric: tabular-nums; }
-  th { font-size: 16px; color: #52606d; }
-  img.schema { width: 100%; max-height: 520px; object-fit: contain; background: white; }
-  img.zooms { width: 100%; max-height: 460px; object-fit: contain; background: white; }
+  .slide.active {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+  }
+  h1 { font-size: 54px; line-height: 1.1; margin: 0 0 18px; }
+  h2 { font-size: 36px; margin: 0 0 22px; }
+  p, li { font-size: 24px; line-height: 1.4; }
+  ul { list-style: none; margin: 0; padding: 0; max-width: 1040px; }
+  li { margin: 14px 0; }
+  .sub { color: #52606d; font-size: 18px; margin-top: 12px; }
+  table { border-collapse: collapse; width: auto; max-width: 1140px; font-size: 18px; margin: 8px auto 0; }
+  th, td { border-bottom: 1px solid #d9e2ec; text-align: center; padding: 10px 14px; font-variant-numeric: tabular-nums; }
+  th { font-size: 15px; color: #52606d; }
+  img.schema { width: 1100px; max-height: 500px; object-fit: contain; background: white; }
+  img.zooms { max-width: 1040px; max-height: 500px; object-fit: contain; background: white; }
   .bar {
     position: fixed; left: 0; right: 0; bottom: 0; height: 48px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px; background: #1f2933; color: #f7f4ef; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 32px;
+    padding: 0 20px; background: #1f2933; color: #f7f4ef; font-size: 15px;
   }
   button {
     background: transparent; color: inherit; border: 1px solid #7b8794;
     border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit;
   }
   .notes {
-    display: none; margin-top: 16px; padding: 10px 14px;
+    display: none; position: absolute; left: 70px; right: 70px; bottom: 18px;
+    margin: 0; padding: 10px 14px; text-align: left;
     background: #fff8e1; border-left: 4px solid #ef6c00; font-size: 16px;
   }
   body.show-notes .notes { display: block; }
@@ -47,7 +52,7 @@
   <p class="kicker">EMSI · IA générative visuelle · Fiche 07 · 5 à 7 minutes</p>
   <h1>MedSuperRes Gen</h1>
   <p>Super-résolution ×4 de lésions cutanées DermaMNIST, de 32 px vers 128 px.</p>
-  <p>Laared Kholoud et Lakhdar Oumayma</p>
+  <p>Kholoud Laared, Oumayma Lakhdar et Hilal Sellami</p>
   <p class="sub">Bicubique, A0 (SRResNet + L1), A (même générateur + LSGAN). Les images montrées ne sont pas un diagnostic.</p>
   <p class="notes">Dire qui vous êtes et le sujet en une phrase. Annoncer les trois sorties comparées. 30 secondes.</p>
 </section>
@@ -131,7 +136,9 @@ const deck = document.querySelector(".deck");
 let i = 0;
 function fit() {
   const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 48) / 720);
-  deck.style.transform = "scale(" + s + ")";
+  const x = Math.max(0, (window.innerWidth - 1280 * s) / 2);
+  const y = Math.max(0, (window.innerHeight - 48 - 720 * s) / 2);
+  deck.style.transform = "translate(" + x + "px, " + y + "px) scale(" + s + ")";
 }
 window.addEventListener("resize", fit);
 fit();
