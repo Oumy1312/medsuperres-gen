@@ -13,10 +13,9 @@
 \maketitle
 
 \begin{abstract}
-Budget réduit (CPU). Ce n'est pas le budget complet.
-Sur le test, le PSNR moyen vaut 36.570505808777376 pour le bicubique, 11.524414027367754 pour A0 et 14.493077962557944 pour A (\texttt{results/image\_metrics.csv}).
-Le F1 macro du bicubique est 0.21360100207594113 [IC 0.19948380506357705--0.22579802494291856] et celui des images HR est 0.21445691232336372 [IC 0.20014969615529232--0.22659306319666753] ; le champ \texttt{overlap} vaut True, donc on ne conclut pas à un gain.
-A0 et A sont en dessous, et leur champ \texttt{overlap} vaut False.
+Budget complet, appareil \texttt{cuda}, \texttt{iterations\_cible} égal à 100000 (\texttt{results/timing.json}).
+Sur le test, le PSNR moyen vaut 36.57050580940087 pour le bicubique, 37.62924606980716 pour A0 et 36.129702447193814 pour A (\texttt{results/image\_metrics.csv}).
+Les F1 macro du bicubique, de A0, de A et des HR ont tous le champ \texttt{overlap} à True : on ne conclut pas à un gain du classifieur.
 Les images produites ne sont pas un diagnostic.
 \end{abstract}
 
@@ -25,7 +24,7 @@ Les images produites ne sont pas un diagnostic.
 \section{Introduction et problématique}
 Les images dermatoscopiques de DermaMNIST sont fournies en 128 px.
 La question est de savoir si un générateur entraîné depuis zéro, à partir d'une basse résolution obtenue par sous-échantillonnage bicubique, restitue une image 128 px utile pour un classifieur gelé.
-La réponse lue ici vient du budget réduit (CPU), avec \texttt{iterations\_cible} égal à 20 dans \texttt{results/timing.json}. Elle ne remplace pas le budget complet.
+Les chiffres de ce texte viennent du budget complet : \texttt{iterations\_cible} vaut 100000 pour A0 et pour A dans \texttt{results/timing.json}.
 
 \section{Travaux connexes}
 Ledig et al.\ proposent SRGAN : un générateur résiduel et une perte adversariale.
@@ -47,7 +46,7 @@ Le bicubique n'utilise pas cette graine.
 LPIPS est calculé avec le backbone alex, uniquement en évaluation.
 Le classifieur est un ResNet-18 distinct de tout réseau de perte, entraîné sur les HR du train avec une perte pondérée, trois graines, sélection sur la validation, puis gelé.
 Aucun poids préentraîné n'entre dans l'entraînement du générateur, du discriminateur ou du classifieur.
-Le run dont les tableaux sont tirés a pour appareil \texttt{cpu} et pour temps GPU 0.0, lus dans \texttt{results/timing.json}.
+Le run dont les tableaux sont tirés a pour appareil \texttt{cuda}. Le temps GPU vaut 4246.014398880027 s pour A0 et 10934.180411979567 s pour A (\texttt{results/timing.json}).
 
 \section{Méthode}
 \subsection{Générateur}
@@ -64,7 +63,6 @@ Pas de perte VGG, pas de réseau préentraîné dans l'entraînement.
 
 \section{Résultats}
 % BUDGET
-budget réduit (CPU)
 % /BUDGET
 Les tableaux ci-dessous sont produits par \texttt{scripts/fill\_report\_tables.py} à partir de \texttt{results/}.
 Les valeurs exactes sont aussi dans \texttt{faits\_chiffres.md}, produit par \texttt{scripts/make\_facts.py}.
@@ -74,53 +72,49 @@ Si un fichier manque, la cellule reste TODO.
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/zooms.png}{\includegraphics[width=\textwidth]{../figures/zooms.png}}{TODO : figures/zooms.png}
-\caption{Quatre indices fixés dans \texttt{configs/figures.yaml}. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne : zoom sur le bord de lésion (Sobel de l'image HR). Budget réduit (CPU).}
+\caption{Quatre indices fixés dans \texttt{configs/figures.yaml}. Colonnes : LR agrandi, bicubique, A0, A, HR. Seconde ligne : zoom sur le bord de lésion (Sobel de l'image HR).}
 \end{figure}
 
 Sur ces quatre indices, le bicubique garde la forme de la lésion, avec un bord adouci.
-A0 et A montrent un cadre sombre, un centre flou et un damier dans le zoom.
-Le bord de lésion et les poils visibles sur la HR ne sont pas restitués.
-Ce constat visuel va dans le même sens que les métriques du test : le LPIPS moyen vaut 0.2727235783736902 pour le bicubique, 0.6909971718776255 pour A0 et 0.685375053983674 pour A.
+A0 et A montrent la lésion et des poils, plus proches de la HR que le seul agrandissement flou.
+Le LPIPS moyen vaut 0.2727237681349614 pour le bicubique, 0.19665729606946805 pour A0 et 0.06448997666785247 pour A.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/failures.png}{\includegraphics[width=\textwidth]{../figures/failures.png}}{TODO : figures/failures.png}
-\caption{Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR. Budget réduit (CPU).}
+\caption{Quatre plus grands LPIPS parmi A0 et A, et changements de vote du classifieur entre SR et HR.}
 \end{figure}
 
-Les quatre plus grands LPIPS de \texttt{results/per\_image.csv} parmi A0 et A sont tous des images A :
-indice 1379, LPIPS 0.9199838042259216 ;
-indice 120, LPIPS 0.9130391478538513 ;
-indice 209, LPIPS 0.9101178646087646 ;
-indice 1105, LPIPS 0.9007358551025391.
-La rangée du bas montre le même type d'image inachevée là où le vote du classifieur change entre SR et HR.
+Les quatre plus grands LPIPS de \texttt{results/per\_image.csv} parmi A0 et A sont tous des images A0 :
+indice 1451, LPIPS 0.4275718331336975 ;
+indice 182, LPIPS 0.41689980030059814 ;
+indice 1844, LPIPS 0.41081148386001587 ;
+indice 1456, LPIPS 0.3988020420074463.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{../figures/curves_a0_a.png}{\includegraphics[width=\textwidth]{../figures/curves_a0_a.png}}{TODO : figures/curves\_a0\_a.png}
-\caption{Perte d'entraînement et PSNR de validation, lus dans les \texttt{log.json}. Budget réduit (CPU).}
+\caption{Perte d'entraînement et PSNR de validation, lus dans les \texttt{log.json}.}
 \end{figure}
 
-Les courbes de perte descendent sur les itérations exécutées.
-Le temps mur vaut 225.34004979996826 s pour A0 et 384.04798479998135 s pour A (\texttt{results/timing.json}).
+Le temps mur vaut 6750.40242088701 s pour A0 et 13714.033753906622 s pour A (\texttt{results/timing.json}).
 Ne pas conclure à un gain si le champ \texttt{overlap} vaut True.
 
 \section{Discussion}
-Budget réduit (CPU). Les chiffres qui suivent sont copiés de \texttt{results/}. Ils ne décrivent pas le budget complet.
+Les chiffres qui suivent sont copiés de \texttt{results/}. Ils viennent du budget complet.
 
-Le bicubique reste au-dessus de A0 et de A sur le test : PSNR moyen 36.570505808777376 contre 11.524414027367754 et 14.493077962557944 ; SSIM moyen 0.8973533307524988 contre 0.34197291392935186 et 0.28936338121456995.
-Le PSNR moyen de A dépasse celui de A0, mais son SSIM moyen est plus bas. Aucune de ces deux variantes ne rattrape le bicubique sur ce budget.
+Le PSNR moyen de A0, 37.62924606980716, est au-dessus du bicubique, 36.57050580940087. Celui de A, 36.129702447193814, est en dessous.
+Le SSIM moyen suit le même ordre : 0.9190679483282893 pour A0, 0.8973533350036031 pour le bicubique, 0.889932020287264 pour A.
+Le LPIPS moyen, plus bas quand la distance perceptuelle est plus faible, vaut 0.06448997666785247 pour A, 0.19665729606946805 pour A0 et 0.2727237681349614 pour le bicubique.
 
-Le F1 macro de A est 0.05875987335059016 [IC 0.05315807371129183--0.06448646072831317], celui de A0 est 0.046516377292308085 [IC 0.0422306863719191--0.05043877313068985].
-Le champ \texttt{overlap} de A vaut False et celui de A0 vaut False.
-Face aux images HR, les intervalles ne se recouvrent pas : le F1 macro HR est 0.21445691232336372 [IC 0.20014969615529232--0.22659306319666753], avec \texttt{overlap\_with\_hr} égal à False pour A0 et pour A.
-Face au bicubique, \texttt{overlap\_with\_bicubic} vaut aussi False.
-La séparation des intervalles n'est pas un gain : les moyennes de A0 et de A sont plus basses.
+Le F1 macro de A est 0.3946302807544724 [IC 0.36648021014125537--0.4186483293674103], celui de A0 est 0.39613132726857714 [IC 0.368764240566111--0.41999262444260826].
+Le champ \texttt{overlap} de A vaut True et celui de A0 vaut True.
+Face aux HR, le F1 macro est 0.39449088746637884 [IC 0.3662653456667196--0.41797990383622274], avec \texttt{overlap\_with\_hr} égal à True pour A0 et pour A.
+Face au bicubique, \texttt{overlap\_with\_bicubic} vaut aussi True.
+Les intervalles se recouvrent : on ne conclut pas à un gain du classifieur.
 
-Entre le bicubique et les HR, les intervalles se recouvrent (\texttt{overlap} True pour les deux lignes). On ne conclut pas à un gain du bicubique sur les HR, ni l'inverse.
-
-Le rappel de la classe 5, majoritaire, vaut 0.6025354213273677 sur les HR, 0.6020382798906289 sur le bicubique, 0.0 sur A0 et 0.002982848620432513 sur A (\texttt{results/downstream.csv}).
-Les zooms montrent que le bord de lésion n'est pas reconstruit. Les images restent synthétiques et sans prétention diagnostique.
+Le rappel de la classe 5 vaut 0.6480238627889635 sur les HR, 0.6621923937360178 sur le bicubique, 0.652995277156351 sur A0 et 0.6534924185930898 sur A (\texttt{results/downstream.csv}).
+Les images restent synthétiques et sans prétention diagnostique.
 
 \section{Limites}
 \begin{itemize}
@@ -129,13 +123,13 @@ Les zooms montrent que le bord de lésion n'est pas reconstruit. Les images rest
 \item Une seule graine est utilisée pour le générateur.
 \item La dégradation est simulée (bicubique), ce n'est pas une acquisition basse résolution.
 \item Les images produites n'ont aucune prétention diagnostique.
-\item Un budget CPU réduit, s'il a été lancé, n'est pas le budget complet du YAML.
+\item Un ancien essai CPU de 20 itérations n'est pas le résultat présenté dans les tableaux.
 \end{itemize}
 
 \section{Conclusion}
-Sur le budget réduit (CPU), 20 itérations, temps GPU 0.0, le bicubique domine A0 et A en PSNR, en SSIM et en LPIPS, et le classifieur gelé ne gagne rien à recevoir A0 ou A à la place des HR ou du bicubique.
-Le champ \texttt{overlap} entre bicubique et HR est True : pas de gain annoncé de ce côté.
-Ce run n'est pas le résultat du budget complet.
+Sur le budget complet, A0 dépasse le bicubique en PSNR et en SSIM, et A a le LPIPS moyen le plus bas.
+Le champ \texttt{overlap} vaut True pour le bicubique, A0, A et les HR : on ne conclut pas à un gain du classifieur.
+Les images n'ont aucune prétention diagnostique.
 
 \section{Contributions des membres}
 Lakhdar Oumayma, compte git Oumy1312, adresse oumaymalakhdar6@gmail.com : tous les commits de \texttt{main} présents dans \texttt{git log}.

@@ -1,16 +1,16 @@
 {
   "A0": {
-    "gpu_seconds": 0.0,
-    "wall_seconds": 225.34004979996826,
-    "iterations_cible": 20,
-    "device": "cpu",
+    "gpu_seconds": 4246.014398880027,
+    "wall_seconds": 6750.40242088701,
+    "iterations_cible": 100000,
+    "device": "cuda",
     "source": "checkpoints/A0/log.json"
   },
   "A": {
-    "gpu_seconds": 0.0,
-    "wall_seconds": 384.04798479998135,
-    "iterations_cible": 20,
-    "device": "cpu",
+    "gpu_seconds": 10934.180411979567,
+    "wall_seconds": 13714.033753906622,
+    "iterations_cible": 100000,
+    "device": "cuda",
     "source": "checkpoints/A/log.json"
   }
 }

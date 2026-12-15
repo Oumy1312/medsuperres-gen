@@ -1,7 +1,5 @@
 # Faits et chiffres
 
-budget réduit (CPU)
-
 Valeurs copiées depuis les fichiers cités. Pas d'interprétation.
 
 ## Métriques image
@@ -11,32 +9,32 @@ Source : results/image_metrics.csv
 ### bicubic
 
 - n : 2005 (results/image_metrics.csv)
-- psnr_mean : 36.570505808777376 (results/image_metrics.csv)
-- psnr_std : 3.4286662709571205 (results/image_metrics.csv)
-- ssim_mean : 0.8973533307524988 (results/image_metrics.csv)
-- ssim_std : 0.054816315527827536 (results/image_metrics.csv)
-- lpips_mean : 0.2727235783736902 (results/image_metrics.csv)
-- lpips_std : 0.06953492660586748 (results/image_metrics.csv)
+- psnr_mean : 36.57050580940087 (results/image_metrics.csv)
+- psnr_std : 3.4286662753062367 (results/image_metrics.csv)
+- ssim_mean : 0.8973533350036031 (results/image_metrics.csv)
+- ssim_std : 0.054816323186235756 (results/image_metrics.csv)
+- lpips_mean : 0.2727237681349614 (results/image_metrics.csv)
+- lpips_std : 0.06953504817590092 (results/image_metrics.csv)
 
 ### A0
 
 - n : 2005 (results/image_metrics.csv)
-- psnr_mean : 11.524414027367754 (results/image_metrics.csv)
-- psnr_std : 1.3284822542413566 (results/image_metrics.csv)
-- ssim_mean : 0.34197291392935186 (results/image_metrics.csv)
-- ssim_std : 0.05111943317946941 (results/image_metrics.csv)
-- lpips_mean : 0.6909971718776255 (results/image_metrics.csv)
-- lpips_std : 0.0691655924026115 (results/image_metrics.csv)
+- psnr_mean : 37.62924606980716 (results/image_metrics.csv)
+- psnr_std : 3.197740249226858 (results/image_metrics.csv)
+- ssim_mean : 0.9190679483282893 (results/image_metrics.csv)
+- ssim_std : 0.038698827963203 (results/image_metrics.csv)
+- lpips_mean : 0.19665729606946805 (results/image_metrics.csv)
+- lpips_std : 0.058021244907600335 (results/image_metrics.csv)
 
 ### A
 
 - n : 2005 (results/image_metrics.csv)
-- psnr_mean : 14.493077962557944 (results/image_metrics.csv)
-- psnr_std : 1.3055935194705472 (results/image_metrics.csv)
-- ssim_mean : 0.28936338121456995 (results/image_metrics.csv)
-- ssim_std : 0.038371209263191264 (results/image_metrics.csv)
-- lpips_mean : 0.685375053983674 (results/image_metrics.csv)
-- lpips_std : 0.0752404203812092 (results/image_metrics.csv)
+- psnr_mean : 36.129702447193814 (results/image_metrics.csv)
+- psnr_std : 3.058536015212593 (results/image_metrics.csv)
+- ssim_mean : 0.889932020287264 (results/image_metrics.csv)
+- ssim_std : 0.04717561032588363 (results/image_metrics.csv)
+- lpips_mean : 0.06448997666785247 (results/image_metrics.csv)
+- lpips_std : 0.0256084987617515 (results/image_metrics.csv)
 
 ## Évaluation aval
 
@@ -44,95 +42,95 @@ Source : results/downstream.csv
 
 ### bicubic
 
-- f1_macro_mean : 0.21360100207594113 (results/downstream.csv)
-- f1_macro_std : 0.051216051322361886 (results/downstream.csv)
-- precision_macro_mean : 0.24079375968145475 (results/downstream.csv)
-- precision_macro_std : 0.06405545422047036 (results/downstream.csv)
-- ci95_low : 0.19948380506357705 (results/downstream.csv)
-- ci95_high : 0.22579802494291856 (results/downstream.csv)
+- f1_macro_mean : 0.3920612771979352 (results/downstream.csv)
+- f1_macro_std : 0.04300652377244045 (results/downstream.csv)
+- precision_macro_mean : 0.38888641119828415 (results/downstream.csv)
+- precision_macro_std : 0.03672139660075426 (results/downstream.csv)
+- ci95_low : 0.3650492008314966 (results/downstream.csv)
+- ci95_high : 0.4165685140479754 (results/downstream.csv)
 - overlap : True (results/downstream.csv)
 - overlap_with_hr : True (results/downstream.csv)
 - overlap_with_bicubic : False (results/downstream.csv)
-- recall_class_0 : 0.2626262626262626 (results/downstream.csv)
-- recall_class_1 : 0.2459546925566343 (results/downstream.csv)
-- recall_class_2 : 0.2636363636363636 (results/downstream.csv)
-- recall_class_3 : 0.3333333333333333 (results/downstream.csv)
-- recall_class_4 : 0.24813153961136025 (results/downstream.csv)
-- recall_class_5 : 0.6020382798906289 (results/downstream.csv)
-- recall_class_6 : 0.41379310344827586 (results/downstream.csv)
+- recall_class_0 : 0.3333333333333333 (results/downstream.csv)
+- recall_class_1 : 0.5533980582524272 (results/downstream.csv)
+- recall_class_2 : 0.5136363636363637 (results/downstream.csv)
+- recall_class_3 : 0.08695652173913043 (results/downstream.csv)
+- recall_class_4 : 0.47085201793721976 (results/downstream.csv)
+- recall_class_5 : 0.6621923937360178 (results/downstream.csv)
+- recall_class_6 : 0.9310344827586207 (results/downstream.csv)
 
 ### A0
 
-- f1_macro_mean : 0.046516377292308085 (results/downstream.csv)
-- f1_macro_std : 0.017590610978293505 (results/downstream.csv)
-- precision_macro_mean : 0.028741632143667695 (results/downstream.csv)
-- precision_macro_std : 0.012266614672245343 (results/downstream.csv)
-- ci95_low : 0.0422306863719191 (results/downstream.csv)
-- ci95_high : 0.05043877313068985 (results/downstream.csv)
-- overlap : False (results/downstream.csv)
-- overlap_with_hr : False (results/downstream.csv)
-- overlap_with_bicubic : False (results/downstream.csv)
-- recall_class_0 : 0.0 (results/downstream.csv)
-- recall_class_1 : 0.0 (results/downstream.csv)
-- recall_class_2 : 0.6272727272727273 (results/downstream.csv)
-- recall_class_3 : 0.0 (results/downstream.csv)
-- recall_class_4 : 0.4648729446935725 (results/downstream.csv)
-- recall_class_5 : 0.0 (results/downstream.csv)
-- recall_class_6 : 0.0 (results/downstream.csv)
+- f1_macro_mean : 0.39613132726857714 (results/downstream.csv)
+- f1_macro_std : 0.036596104505866395 (results/downstream.csv)
+- precision_macro_mean : 0.39384524655043074 (results/downstream.csv)
+- precision_macro_std : 0.03935066871564422 (results/downstream.csv)
+- ci95_low : 0.368764240566111 (results/downstream.csv)
+- ci95_high : 0.41999262444260826 (results/downstream.csv)
+- overlap : True (results/downstream.csv)
+- overlap_with_hr : True (results/downstream.csv)
+- overlap_with_bicubic : True (results/downstream.csv)
+- recall_class_0 : 0.38383838383838387 (results/downstream.csv)
+- recall_class_1 : 0.511326860841424 (results/downstream.csv)
+- recall_class_2 : 0.5075757575757576 (results/downstream.csv)
+- recall_class_3 : 0.08695652173913043 (results/downstream.csv)
+- recall_class_4 : 0.4947683109118087 (results/downstream.csv)
+- recall_class_5 : 0.652995277156351 (results/downstream.csv)
+- recall_class_6 : 0.9310344827586207 (results/downstream.csv)
 
 ### A
 
-- f1_macro_mean : 0.05875987335059016 (results/downstream.csv)
-- f1_macro_std : 0.026539583346241746 (results/downstream.csv)
-- precision_macro_mean : 0.07402622827092341 (results/downstream.csv)
-- precision_macro_std : 0.07227997008959826 (results/downstream.csv)
-- ci95_low : 0.05315807371129183 (results/downstream.csv)
-- ci95_high : 0.06448646072831317 (results/downstream.csv)
-- overlap : False (results/downstream.csv)
-- overlap_with_hr : False (results/downstream.csv)
-- overlap_with_bicubic : False (results/downstream.csv)
-- recall_class_0 : 0.31313131313131315 (results/downstream.csv)
-- recall_class_1 : 0.0 (results/downstream.csv)
-- recall_class_2 : 0.6575757575757576 (results/downstream.csv)
-- recall_class_3 : 0.17391304347826086 (results/downstream.csv)
-- recall_class_4 : 0.2526158445440957 (results/downstream.csv)
-- recall_class_5 : 0.002982848620432513 (results/downstream.csv)
-- recall_class_6 : 0.0 (results/downstream.csv)
+- f1_macro_mean : 0.3946302807544724 (results/downstream.csv)
+- f1_macro_std : 0.035937085108288296 (results/downstream.csv)
+- precision_macro_mean : 0.39241451382762554 (results/downstream.csv)
+- precision_macro_std : 0.03989461874186651 (results/downstream.csv)
+- ci95_low : 0.36648021014125537 (results/downstream.csv)
+- ci95_high : 0.4186483293674103 (results/downstream.csv)
+- overlap : True (results/downstream.csv)
+- overlap_with_hr : True (results/downstream.csv)
+- overlap_with_bicubic : True (results/downstream.csv)
+- recall_class_0 : 0.3888888888888889 (results/downstream.csv)
+- recall_class_1 : 0.5145631067961165 (results/downstream.csv)
+- recall_class_2 : 0.49848484848484853 (results/downstream.csv)
+- recall_class_3 : 0.08695652173913043 (results/downstream.csv)
+- recall_class_4 : 0.49028400597907323 (results/downstream.csv)
+- recall_class_5 : 0.6534924185930898 (results/downstream.csv)
+- recall_class_6 : 0.9310344827586207 (results/downstream.csv)
 
 ### hr
 
-- f1_macro_mean : 0.21445691232336372 (results/downstream.csv)
-- f1_macro_std : 0.051167858971623424 (results/downstream.csv)
-- precision_macro_mean : 0.2423187149578001 (results/downstream.csv)
-- precision_macro_std : 0.06768647538678728 (results/downstream.csv)
-- ci95_low : 0.20014969615529232 (results/downstream.csv)
-- ci95_high : 0.22659306319666753 (results/downstream.csv)
+- f1_macro_mean : 0.39449088746637884 (results/downstream.csv)
+- f1_macro_std : 0.025120154627084033 (results/downstream.csv)
+- precision_macro_mean : 0.3925383303258155 (results/downstream.csv)
+- precision_macro_std : 0.03522006755477628 (results/downstream.csv)
+- ci95_low : 0.3662653456667196 (results/downstream.csv)
+- ci95_high : 0.41797990383622274 (results/downstream.csv)
 - overlap : True (results/downstream.csv)
 - overlap_with_hr : False (results/downstream.csv)
 - overlap_with_bicubic : True (results/downstream.csv)
-- recall_class_0 : 0.25252525252525254 (results/downstream.csv)
-- recall_class_1 : 0.2233009708737864 (results/downstream.csv)
-- recall_class_2 : 0.26363636363636367 (results/downstream.csv)
-- recall_class_3 : 0.3188405797101449 (results/downstream.csv)
-- recall_class_4 : 0.24962630792227206 (results/downstream.csv)
-- recall_class_5 : 0.6025354213273677 (results/downstream.csv)
-- recall_class_6 : 0.41379310344827586 (results/downstream.csv)
+- recall_class_0 : 0.398989898989899 (results/downstream.csv)
+- recall_class_1 : 0.47249190938511326 (results/downstream.csv)
+- recall_class_2 : 0.5075757575757577 (results/downstream.csv)
+- recall_class_3 : 0.08695652173913043 (results/downstream.csv)
+- recall_class_4 : 0.5067264573991032 (results/downstream.csv)
+- recall_class_5 : 0.6480238627889635 (results/downstream.csv)
+- recall_class_6 : 0.9310344827586207 (results/downstream.csv)
 
 ## Phrases lues sur le champ overlap
 
-Le F1 macro de A est 0.05875987335059016 [IC 0.05315807371129183–0.06448646072831317], celui de A0 est 0.046516377292308085 [IC 0.0422306863719191–0.05043877313068985] (source : results/downstream.csv). Le champ overlap de A vaut False ; le champ overlap de A0 vaut False.
+Le F1 macro de A est 0.3946302807544724 [IC 0.36648021014125537–0.4186483293674103], celui de A0 est 0.39613132726857714 [IC 0.368764240566111–0.41999262444260826] (source : results/downstream.csv). Le champ overlap de A vaut True ; le champ overlap de A0 vaut True.
 
-Le F1 macro de bicubic est 0.21360100207594113 [IC 0.19948380506357705–0.22579802494291856], celui de hr est 0.21445691232336372 [IC 0.20014969615529232–0.22659306319666753] ; les intervalles se recouvrent (champ overlap_with_hr = True, source : results/downstream.csv).
+Le F1 macro de bicubic est 0.3920612771979352 [IC 0.3650492008314966–0.4165685140479754], celui de hr est 0.39449088746637884 [IC 0.3662653456667196–0.41797990383622274] ; les intervalles se recouvrent (champ overlap_with_hr = True, source : results/downstream.csv).
 
-Le F1 macro de A0 est 0.046516377292308085 [IC 0.0422306863719191–0.05043877313068985], celui de hr est 0.21445691232336372 [IC 0.20014969615529232–0.22659306319666753] ; les intervalles ne se recouvrent pas (champ overlap_with_hr = False, source : results/downstream.csv).
+Le F1 macro de A0 est 0.39613132726857714 [IC 0.368764240566111–0.41999262444260826], celui de hr est 0.39449088746637884 [IC 0.3662653456667196–0.41797990383622274] ; les intervalles se recouvrent (champ overlap_with_hr = True, source : results/downstream.csv).
 
-Le F1 macro de A est 0.05875987335059016 [IC 0.05315807371129183–0.06448646072831317], celui de hr est 0.21445691232336372 [IC 0.20014969615529232–0.22659306319666753] ; les intervalles ne se recouvrent pas (champ overlap_with_hr = False, source : results/downstream.csv).
+Le F1 macro de A est 0.3946302807544724 [IC 0.36648021014125537–0.4186483293674103], celui de hr est 0.39449088746637884 [IC 0.3662653456667196–0.41797990383622274] ; les intervalles se recouvrent (champ overlap_with_hr = True, source : results/downstream.csv).
 
-Le F1 macro de A0 est 0.046516377292308085 [IC 0.0422306863719191–0.05043877313068985], celui de bicubic est 0.21360100207594113 [IC 0.19948380506357705–0.22579802494291856] ; les intervalles ne se recouvrent pas (champ overlap_with_bicubic = False, source : results/downstream.csv).
+Le F1 macro de A0 est 0.39613132726857714 [IC 0.368764240566111–0.41999262444260826], celui de bicubic est 0.3920612771979352 [IC 0.3650492008314966–0.4165685140479754] ; les intervalles se recouvrent (champ overlap_with_bicubic = True, source : results/downstream.csv).
 
-Le F1 macro de A est 0.05875987335059016 [IC 0.05315807371129183–0.06448646072831317], celui de bicubic est 0.21360100207594113 [IC 0.19948380506357705–0.22579802494291856] ; les intervalles ne se recouvrent pas (champ overlap_with_bicubic = False, source : results/downstream.csv).
+Le F1 macro de A est 0.3946302807544724 [IC 0.36648021014125537–0.4186483293674103], celui de bicubic est 0.3920612771979352 [IC 0.3650492008314966–0.4165685140479754] ; les intervalles se recouvrent (champ overlap_with_bicubic = True, source : results/downstream.csv).
 
-Le F1 macro de hr est 0.21445691232336372 [IC 0.20014969615529232–0.22659306319666753], celui de bicubic est 0.21360100207594113 [IC 0.19948380506357705–0.22579802494291856] ; les intervalles se recouvrent (champ overlap_with_bicubic = True, source : results/downstream.csv).
+Le F1 macro de hr est 0.39449088746637884 [IC 0.3662653456667196–0.41797990383622274], celui de bicubic est 0.3920612771979352 [IC 0.3650492008314966–0.4165685140479754] ; les intervalles se recouvrent (champ overlap_with_bicubic = True, source : results/downstream.csv).
 
 Le champ overlap est l'union de overlap_with_hr et de overlap_with_bicubic. S'il vaut True, ne pas conclure à un gain.
 
@@ -143,17 +141,17 @@ Source : results/timing.json
 ```
 {
   "A0": {
-    "gpu_seconds": 0.0,
-    "wall_seconds": 225.34004979996826,
-    "iterations_cible": 20,
-    "device": "cpu",
+    "gpu_seconds": 4246.014398880027,
+    "wall_seconds": 6750.40242088701,
+    "iterations_cible": 100000,
+    "device": "cuda",
     "source": "checkpoints/A0/log.json"
   },
   "A": {
-    "gpu_seconds": 0.0,
-    "wall_seconds": 384.04798479998135,
-    "iterations_cible": 20,
-    "device": "cpu",
+    "gpu_seconds": 10934.180411979567,
+    "wall_seconds": 13714.033753906622,
+    "iterations_cible": 100000,
+    "device": "cuda",
     "source": "checkpoints/A/log.json"
   }
 }

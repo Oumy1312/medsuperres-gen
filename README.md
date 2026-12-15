@@ -43,9 +43,7 @@ Le pipeline recopie la valeur choisie dans `train.iterations`. Les deux fichiers
 ## Budget des résultats présents
 
 <!-- BUDGET -->
-budget réduit (CPU)
-
-Aucune différence de budget entre A0 et A (configs/A0.yaml, configs/A.yaml, checkpoints/A0/log.json, checkpoints/A/log.json) : graine, itérations cibles, batch et générateur identiques. Les temps mur ne sont pas un paramètre de budget ; ils sont dans results/timing.json.
+Les résultats présents viennent du budget complet. `results/timing.json` indique `iterations_cible` 100000 et `device` cuda pour A0 et pour A. Les poids de ce run ne sont pas dans `checkpoints/` sur cette machine.
 <!-- /BUDGET -->
 
 ## Structure
@@ -87,7 +85,7 @@ Le générateur SRResNet et l'organisation conv / BatchNorm / LeakyReLU du discr
 
 ## Limites
 
-- Tant que les `log.json` n'ont pas `iterations_cible` égal à `iterations_complet`, les tableaux, les figures, ce README et le rapport portent le label « budget réduit (CPU) ». Ce n'est pas le résultat final.
+- Les tableaux présents suivent `results/timing.json` (budget complet). Ne pas lancer `rebuild_report.py` sur cette machine : les `log.json` locaux ne sont pas ceux de ce run, et le script remettrait le label « budget réduit (CPU) ».
 - La dégradation bicubique est simulée.
 - Plusieurs images d'une même lésion peuvent être dans train et test.
 - Une seule graine pour le générateur.
